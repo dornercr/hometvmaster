@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HomeTV Sports</title><style>*{box-sizing:border-box}body{margin:0;background:#10151f;color:#fff;font:16px system-ui;display:flex;flex-direction:column;height:100dvh}header{display:flex;align-items:center;gap:10px;padding:12px;flex-wrap:wrap}strong{margin-right:auto}button,a{font:inherit;padding:10px 14px;border:1px solid #64748b;border-radius:8px;background:#253349;color:white;text-decoration:none}iframe{width:100%;flex:1;border:0;background:white}small{padding:8px 12px;color:#bcc7d8}</style><style>#gate{margin:auto;width:min(90%,360px);padding:28px;background:#253349;border-radius:16px}#gate input{width:100%;padding:12px;margin:12px 0;font:inherit;border-radius:8px}#gate button{width:100%}#err{color:#ffb4b4}</style><style>
+#player-shell { position: relative; flex: 1; min-height: 0; background: #000; }
+#player-shell iframe { display: block; width: 100%; height: 100%; }
+#player-shell:fullscreen, #player-shell.expanded { width: 100vw; height: 100dvh; }
+#player-shell.expanded { position: fixed; inset: 0; z-index: 1000; }
+#exit-fullscreen { display: none; position: absolute; top: 12px; right: 12px; z-index: 1; }
+#player-shell:fullscreen #exit-fullscreen, #player-shell.expanded #exit-fullscreen { display: block; }
+</style><form id="gate"><h1>HomeTV Sports</h1><label for="pw">Password</label><input id="pw" type="password" required autofocus><button>Unlock</button><p id="err" role="alert"></p></form><script>document.getElementById('gate').onsubmit=async e=>{e.preventDefault();try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document.getElementById('pw').value));const h=Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');if(h!=='149bf3de447e825d0f7be2459d4a3a78993944f94f9f9efbd276426eef0bcadd'){document.getElementById('err').textContent='Incorrect password';return;}document.getElementById('gate').remove();document.body.insertAdjacentHTML('beforeend',atob('PGhlYWRlcj48c3Ryb25nPkhvbWVUViBTcG9ydHM8L3N0cm9uZz48YnV0dG9uIGlkPSJob21lIj5Ib21lIC8gUmVmcmVzaDwvYnV0dG9uPjxidXR0b24gaWQ9ImZ1bGwiPkZ1bGxzY3JlZW48L2J1dHRvbj48YSBocmVmPSJodHRwczovL3d3dy5zdHJlYW1lYXN0MjQuc3QvaG9tZTIiIHRhcmdldD0iX2JsYW5rIiByZWw9Im5vb3BlbmVyIG5vcmVmZXJyZXIiPk9wZW4gb3JpZ2luYWw8L2E+PC9oZWFkZXI+PGlmcmFtZSBpZD0icGFnZSIgdGl0bGU9IlNwb3J0cyBzY2hlZHVsZSIgc3JjPSJodHRwczovL3d3dy5zdHJlYW1lYXN0MjQuc3QvaG9tZTIiIGFsbG93PSJmdWxsc2NyZWVuIiBhbGxvd2Z1bGxzY3JlZW4gc2FuZGJveD0iYWxsb3ctc2NyaXB0cyBhbGxvdy1zYW1lLW9yaWdpbiBhbGxvdy1mb3JtcyI+PC9pZnJhbWU+PHNtYWxsPkV4dGVybmFsIHNjaGVkdWxlIHBhZ2UuIFVzZSBsaWNlbnNlZCBicm9hZGNhc3RlcnMgZm9yIGxpdmUgY292ZXJhZ2UuIEVtYmVkZGluZyBkZXBlbmRzIG9uIHByb3ZpZGVyIHJlc3RyaWN0aW9ucy48L3NtYWxsPg=='));
+// Add catalog navigation after a successful unlock.
+const catalogLinks = [
+  ['Movies', 'https://cinego.co/movie/'],
+  ['TV Series', 'https://cinego.co/tv-serie/'],
+];
+const header = document.querySelector('header');
+const frame = document.getElementById('page');
+const sportsSandbox = frame.getAttribute('sandbox');
+document.getElementById('home').addEventListener('click', () => {
+  frame.setAttribute('sandbox', sportsSandbox);
+  frame.title = 'Sports schedule';
+});
+for (const [label, url] of catalogLinks) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', () => {
+    frame.removeAttribute('sandbox');
+    frame.title = label;
+    frame.src = url;
+  });
+  header.append(button);
+}
+const player = document.createElement('div');
+player.id = 'player-shell';
+frame.before(player);
+player.append(frame);
+const exitButton = document.createElement('button');
+exitButton.id = 'exit-fullscreen';
+exitButton.type = 'button';
+exitButton.textContent = 'Exit fullscreen';
+player.append(exitButton);
+
+async function exitFullscreen() {
+  if (document.fullscreenElement === player) {
+    await document.exitFullscreen();
+  }
+  player.classList.remove('expanded');
+}
+exitButton.onclick = exitFullscreen;
+
+document.getElementById('full').onclick = async () => {
+  try {
+    await player.requestFullscreen();
+  } catch {
+    player.classList.add('expanded');
+  }
+};
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && player.classList.contains('expanded')) {
+    exitFullscreen();
+  }
+});
+
+document.getElementById('home').addEventListener('click', () => {
+  frame.src = 'https://www.streameast24.st/home2';
+});}catch(e){document.getElementById('err').textContent='Unable to unlock in this browser.';}};</script></html>
